@@ -7,7 +7,6 @@ toc: true
 ---
 
 <style>
-  /* Estilização das badges */
   .badge {
     display: inline-block;
     padding: 0.28em 0.75em;
@@ -30,8 +29,6 @@ toc: true
     background-color: #495057 !important;
     color: #e9ecef !important;
   }
-
-  /* Barra de filtros */
   .filtros-livros {
     display: flex;
     flex-wrap: wrap;
@@ -60,59 +57,68 @@ toc: true
 </style>
 
 <div class="filtros-livros">
-  <button class="btn-filtro ativo" onclick="filtrarLivros('todos', this)">Todos (<span id="count-todos">0</span>)</button>
-  <button class="btn-filtro" onclick="filtrarLivros('fisico', this)">Apenas Físicos (<span id="count-fisico">0</span>)</button>
-  <button class="btn-filtro" onclick="filtrarLivros('lido', this)">Lidos (<span id="count-lido">0</span>)</button>
-  <button class="btn-filtro" onclick="filtrarLivros('nao-lido', this)">Não-Lidos (<span id="count-nao-lido">0</span>)</button>
+  <button type="button" class="btn-filtro ativo" data-filtro="todos">Todos (<span id="count-todos">0</span>)</button>
+  <button type="button" class="btn-filtro" data-filtro="fisico">Apenas Físicos (<span id="count-fisico">0</span>)</button>
+  <button type="button" class="btn-filtro" data-filtro="lido">Lidos (<span id="count-lido">0</span>)</button>
+  <button type="button" class="btn-filtro" data-filtro="nao-lido">Não-Lidos (<span id="count-nao-lido">0</span>)</button>
 </div>
-
 <script>
-  document.addEventListener("DOMContentLoaded", () => {
-    const content = document.querySelector(".content") || document.querySelector("main");
+(function () {
+  function iniciarFiltros() {
+    const content = document.querySelector(".content") || document.querySelector("article") || document.querySelector("main");
     if (!content) return;
-
-    // Agrupa cada <h2> e seus elementos irmãos até o próximo <hr> em blocos virtuais
     const blocos = [];
     let atual = null;
-
-    Array.from(content.children).forEach(el => {
+    Array.from(content.children).forEach(function (el) {
       if (el.tagName === "H2") {
         atual = { elementos: [el], tags: [] };
         blocos.push(atual);
       } else if (atual) {
         atual.elementos.push(el);
-        const badges = el.querySelectorAll(".badge");
-        badges.forEach(b => atual.tags.push(b.textContent.trim().toLowerCase()));
+        el.querySelectorAll(".badge").forEach(function (b) {
+          atual.tags.push(b.textContent.trim().toLowerCase());
+        });
         if (el.tagName === "HR") atual = null;
       }
     });
-
-    // Atualiza contadores nos botões
-    document.getElementById("count-todos").textContent = blocos.length;
-    document.getElementById("count-fisico").textContent = blocos.filter(b => b.tags.includes("físico")).length;
-    document.getElementById("count-lido").textContent = blocos.filter(b => b.tags.includes("lido")).length;
-    document.getElementById("count-nao-lido").textContent = blocos.filter(b => b.tags.includes("não-lido")).length;
-
-    window.filtrarLivros = (filtro, btn) => {
-      document.querySelectorAll(".btn-filtro").forEach(b => b.classList.remove("ativo"));
-      btn.classList.add("ativo");
-
-      blocos.forEach(bloco => {
-        let mostrar = true;
-        if (filtro === "fisico") mostrar = bloco.tags.includes("físico");
-        if (filtro === "lido") mostrar = bloco.tags.includes("lido");
-        if (filtro === "nao-lido") mostrar = bloco.tags.includes("não-lido");
-
-        bloco.elementos.forEach(el => {
-          el.style.display = mostrar ? "" : "none";
-        });
-      });
+    const setCount = function (id, val) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
     };
-  });
+    setCount("count-todos", blocos.length);
+    setCount("count-fisico", blocos.filter(function (b) { return b.tags.includes("físico"); }).length);
+    setCount("count-lido", blocos.filter(function (b) { return b.tags.includes("lido"); }).length);
+    setCount("count-nao-lido", blocos.filter(function (b) { return b.tags.includes("não-lido"); }).length);
+    const botoes = document.querySelectorAll(".btn-filtro");
+    botoes.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const filtro = btn.getAttribute("data-filtro");
+        botoes.forEach(function (b) { b.classList.remove("ativo"); });
+        btn.classList.add("ativo");
+        blocos.forEach(function (bloco) {
+          let mostrar = true;
+          if (filtro === "fisico") mostrar = bloco.tags.includes("físico");
+          if (filtro === "lido") mostrar = bloco.tags.includes("lido");
+          if (filtro === "nao-lido") mostrar = bloco.tags.includes("não-lido");
+          bloco.elementos.forEach(function (el) {
+            el.style.display = mostrar ? "" : "none";
+          });
+        });
+        if (window.tocbot && typeof window.tocbot.refresh === "function") {
+          window.tocbot.refresh();
+        }
+      });
+    });
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", iniciarFiltros);
+  } else {
+    iniciarFiltros();
+  }
+})();
 </script>
 
 Aqui tô tentando basicamente fazer uma lista mais bonitinha de todos os livros que tenho aqui, junto com uma historinha boba do porquê eu tenho ele, também pra manter o controle!!
-
 
 ## 1984
 ![1984](/assets/img/livros/lista/capa_do_livro_1984.avif){: .w-25 .left .shadow .rounded-10}
@@ -121,6 +127,7 @@ Aqui tô tentando basicamente fazer uma lista mais bonitinha de todos os livros 
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -132,6 +139,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -143,6 +151,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -154,6 +163,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -165,6 +175,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -176,6 +187,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -187,6 +199,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -198,6 +211,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -206,9 +220,10 @@ Adicione suas anotações sobre este livro aqui.
 ![A Hora da Estrela](/assets/img/livros/lista/capa_do_livro_a_hora_da_estrela.avif){: .w-25 .left .shadow .rounded-10}
 
 **Autora:** Clarice Lispector  
-<span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Lido</span>
+<span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-primary">Lido</span>
 
 Maravilhoso, preciso ler mais dela, demorei um pouco pq é um estilo de leitura diferente do que tô acostumado, mas depois que acostumei foi bem fluido
+
 <div style="clear: both;"></div>
 
 ---
@@ -218,7 +233,9 @@ Maravilhoso, preciso ler mais dela, demorei um pouco pq é um estilo de leitura 
 
 **Autora:** Ursula K. Le Guin  
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
+
 Comprado na estante virtual e ele se desintegrou na minha mão, falta restaurar e ler tudo de novo pois me esqueci de boa parte.
+
 <div style="clear: both;"></div>
 
 ---
@@ -227,8 +244,10 @@ Comprado na estante virtual e ele se desintegrou na minha mão, falta restaurar 
 ![A Máquina do Tempo](/assets/img/livros/lista/capa_do_livro_a_maquina_do_tempo.avif){: .w-25 .left .shadow .rounded-10}
 
 **Autor:** H. G. Wells  
-<span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Lido</span>
+<span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-primary">Lido</span>
+
 Muito legal caranguejos e bichos malucos, também é bem bonito
+
 <div style="clear: both;"></div>
 
 ---
@@ -240,6 +259,7 @@ Muito legal caranguejos e bichos malucos, também é bem bonito
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -251,6 +271,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -262,6 +283,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -273,6 +295,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -284,6 +307,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -295,6 +319,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -306,6 +331,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -317,6 +343,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -328,6 +355,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -339,6 +367,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -350,6 +379,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -361,6 +391,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -372,6 +403,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -383,6 +415,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -394,6 +427,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -405,6 +439,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -416,6 +451,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -427,6 +463,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -438,6 +475,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -449,6 +487,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -460,6 +499,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -471,6 +511,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -482,6 +523,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -493,6 +535,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -504,6 +547,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -515,6 +559,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -526,6 +571,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -537,8 +583,8 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
-<div style="clear: both;"></div>
 
+<div style="clear: both;"></div>
 
 ---
 
@@ -547,6 +593,7 @@ Adicione suas anotações sobre este livro aqui.
 
 **Autora:** Mary Shelley  
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
+
 Um dos gratuitos da CLIPE, gostei bastante do filme e quero muito saber as coisas que não entraram nele, além disso a edição é muito linda, algumas avarias na lombada mas de resto tá perfeito.
 
 <div style="clear: both;"></div>
@@ -560,6 +607,7 @@ Um dos gratuitos da CLIPE, gostei bastante do filme e quero muito saber as coisa
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -571,6 +619,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -582,6 +631,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -593,6 +643,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -604,6 +655,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -615,6 +667,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -626,6 +679,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -637,6 +691,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -648,6 +703,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -659,6 +715,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Mais um dos gratuitos da CLIPE, quero muito saber os contrapontos que esse livro faz ao Harari, recomendação do Pirula no maldito debate com o Eberlin.
+
 <div style="clear: both;"></div>
 
 ---
@@ -668,7 +725,9 @@ Mais um dos gratuitos da CLIPE, quero muito saber os contrapontos que esse livro
 
 **Autor:** Jostein Gaarder  
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
+
 Livrinho de filosofia que parece ser interessante, tanto que comprei uma versão dele em inglês sem saber!!
+
 <div style="clear: both;"></div>
 
 ---
@@ -677,13 +736,13 @@ Livrinho de filosofia que parece ser interessante, tanto que comprei uma versão
 ![O Estrangeiro](/assets/img/livros/lista/capa_do_livro_o_estrangeiro.avif){: .w-25 .left .shadow .rounded-10}
 
 **Autor:** Albert Camus  
-<span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Lido</span>
+<span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-primary">Lido</span>
 
 Livro bem pequenininho que te destrói bem facilmente.
+
 <div style="clear: both;"></div>
 
 ---
-
 
 ## O Fim da Eternidade
 ![O Fim da Eternidade](/assets/img/livros/lista/capa_do_livro_o_fim_da_eternidade.avif){: .w-25 .left .shadow .rounded-10}
@@ -692,6 +751,7 @@ Livro bem pequenininho que te destrói bem facilmente.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Asimov sempre é bem legal, tava na clipe, mas no momento não tenho mais! Foi presente para uma luce bem legal
+
 <div style="clear: both;"></div>
 
 ---
@@ -713,6 +773,7 @@ Asimov sempre é bem legal, tava na clipe, mas no momento não tenho mais! Foi p
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -721,9 +782,10 @@ Adicione suas anotações sobre este livro aqui.
 ![O Guia do Mochileiro das Galáxias](/assets/img/livros/lista/capa_do_livro_o_guia_do_mochileiro_das_galaxias_o_guia_do_mochileiro_das_galaxias_1.avif){: .w-25 .left .shadow .rounded-10}
 
 **Autor:** Douglas Adams  
-<span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Lido</span>
+<span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-primary">Lido</span>
 
 Um dos meus primeiros livros que consigo me lembrar, muito divertido e importante pra mim, mesmo sendo um livro engraçadinho
+
 <div style="clear: both;"></div>
 
 ---
@@ -732,9 +794,10 @@ Um dos meus primeiros livros que consigo me lembrar, muito divertido e important
 ![O Hobbit](/assets/img/livros/lista/capa_do_livro_o_hobbit.avif){: .w-25 .left .shadow .rounded-10}
 
 **Autor:** J. R. R. Tolkien  
-<span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Lido</span>
+<span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-primary">Lido</span>
 
 Pra mim é simplesmente mágico, muito lindo e ainda veio com o poster do mapa de Valfenda
+
 <div style="clear: both;"></div>
 
 ---
@@ -746,6 +809,7 @@ Pra mim é simplesmente mágico, muito lindo e ainda veio com o poster do mapa d
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -757,6 +821,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -768,6 +833,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -779,6 +845,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -790,6 +857,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -801,6 +869,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -812,6 +881,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -823,6 +893,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -834,6 +905,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -845,6 +917,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -856,6 +929,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -867,6 +941,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -878,6 +953,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -889,6 +965,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -900,6 +977,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -911,6 +989,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -922,6 +1001,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -933,6 +1013,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -944,6 +1025,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
@@ -955,6 +1037,7 @@ Adicione suas anotações sobre este livro aqui.
 <span class="badge rounded-pill text-bg-success">Físico</span> <span class="badge rounded-pill text-bg-secondary">Não-Lido</span>
 
 Adicione suas anotações sobre este livro aqui.
+
 <div style="clear: both;"></div>
 
 ---
