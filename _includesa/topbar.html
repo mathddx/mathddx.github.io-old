@@ -1,4 +1,16 @@
 <!-- The Top Bar -->
+<nav class="top-icon-nav" aria-label="Menu principal">
+  <a href="{{ '/' | relative_url }}" class="top-icon-link{% if page.layout == 'home' or page.url == '/' %} active{% endif %}">
+    <i class="fas fa-home"></i>
+    <span class="top-icon-label">Início</span>
+  </a>
+  {% for tab in site.tabs %}
+    <a href="{{ tab.url | relative_url }}" class="top-icon-link{% if tab.url == page.url %} active{% endif %}">
+      <i class="{{ tab.icon }}"></i>
+      <span class="top-icon-label">{{ tab.title }}</span>
+    </a>
+  {% endfor %}
+</nav>
 
 <header id="topbar-wrapper" class="flex-shrink-0" aria-label="Top Bar">
   <div
